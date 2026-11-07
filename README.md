@@ -4,7 +4,7 @@ Our team is building a small walking (bipedal) robot. Before a robot learns to w
 
 This project makes the simulation of our motor, the **Feetech STS3215** servo, match the real thing. It uses [BAM (Better Actuator Models)](https://github.com/Rhoban/bam), an open-source tool from the Rhoban robotics team that models motor friction much more accurately than standard simulators.
 
-*Georgia Tech VIP, Fall 2026, by Aarin Karamchandani*
+*by Aarin Karamchandani*
 
 ## What we've done so far
 
