@@ -48,7 +48,7 @@ def chart_tracking_error(results, plt):
 def chart_knee(results, plt):
     """The left knee during the fast walk: command vs. each model."""
     j = JOINTS.index("l_knee")
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
     first = results[GIF_MOTION, SERVOS[0]]
     keep = (first.time >= 2.0) & (first.time <= 4.0)
     ax.plot(first.time[keep], first.goal[keep, j], color=GOAL_COLOR, linestyle="--", label="Command")
@@ -58,7 +58,7 @@ def chart_knee(results, plt):
     ax.set_title("Left knee during the fast walk (2 seconds)")
     ax.set_xlabel("time (s)")
     ax.set_ylabel("knee angle (deg)")
-    ax.legend(loc="upper right", ncol=2, fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
     save(fig, os.path.join(OUT, "knee_fast_walk.png"))
 
 
