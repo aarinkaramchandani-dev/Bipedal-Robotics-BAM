@@ -6,6 +6,32 @@ This project makes the simulation of our motor, the **Feetech STS3215** servo, m
 
 *by Aarin Karamchandani*
 
+## Biped simulation experiments
+
+We built a small simulated biped (6 joints, one STS3215 at each) and asked: **does the motor model change how the robot moves?** All results below are simulation only.
+
+![Fast walk with three servo models](biped_results/showdown/fast_walk.gif)
+
+**1. Motor model showdown.** The same walk, three ways: MuJoCo's default servo, BAM's simple model and BAM's detailed model. The default servo is ideal: no friction, no gearbox and no speed limit, so it snaps to every command. BAM's servos lag behind the commands like a real geared motor. In the fast walk, the default sim says the joints are about 4× more accurate than BAM predicts.
+
+![Left knee during the fast walk](biped_results/showdown/knee_fast_walk.png)
+
+**2. Sim-to-real gap.** We don't have the robot yet, so the "real robot" is a **simulated stand-in**: the same biped with worn-servo changes (more friction, weaker motor). Each sim got the same commands, and we measured how far it ended up from the stand-in.
+
+| Fast walk | Joint difference from stand-in | Distance walked vs. stand-in |
+|---|---|---|
+| Default MuJoCo servo | 7.41° | 9% short |
+| BAM simple (m1) | 0.71° | 8% too far |
+| **BAM detailed (m6)** | **0.45°** | **2% too far** |
+
+BAM's detailed model is about **17× closer** to the stand-in than the default sim. Takeaway for the team: tune or train walking with BAM servos in the sim, not the default ones.
+
+![Sim-to-real gap per motion](biped_results/sim_to_real/gap_per_motion.png)
+
+Full numbers: [showdown report](biped_results/showdown/report.md) · [sim-to-real report](biped_results/sim_to_real/report.md)
+
+> The biped in [biped/biped.xml](biped/biped.xml) is a placeholder until the team's SolidWorks model is exported. Its torso rides on a guide rail (it stays upright but can move forward and up/down), so we can study the motors before we have a balance controller.
+
 ## What we've done so far
 
 | Week | What we did |
@@ -16,6 +42,7 @@ This project makes the simulation of our motor, the **Feetech STS3215** servo, m
 | 6 | Built a one-command pipeline that checks a servo model against recordings and fits a better one. |
 | 7 | Wrote a script to record our real servos safely, plus a practice mode that works without hardware. |
 | 8 | Built a tool that compares a whole robot to its simulation, joint by joint. |
+| 9+ | Built a simulated biped and ran two experiments: a motor model showdown and a sim-to-real gap test. |
 
 The full week-by-week notes are in [docs/progress-log.md](docs/progress-log.md).
 
@@ -48,6 +75,12 @@ The full week-by-week notes are in [docs/progress-log.md](docs/progress-log.md).
 | `record_sts3215.py` | Records a real STS3215 on the test rig (or a simulated one with `--practice`) |
 | `robot_compare.py` | Compares a whole robot to its simulation, joint by joint |
 | `make_fake_robot.py` | Makes a fake 3-joint arm and recording for testing `robot_compare.py` |
+| `experiment_motor_showdown.py` | Biped: same motions with the default servo, BAM m1 and BAM m6 |
+| `experiment_sim_to_real_gap.py` | Biped: how far each sim is from a simulated stand-in "real" robot |
+| `biped/` | The biped model, shared simulation code and chart style |
+| `servo_models.py` | Loads the STS3215 models (BAM m1–m6 and the stand-in) in one place |
+| `tests/` | Automated tests (`uv run pytest`) |
+| `biped_results/` | GIFs, charts and reports from the biped experiments |
 | `results/`, `robot_results/` | Reports and charts from our test runs |
 | `data_raw/` | The 12 practice recordings |
 
@@ -71,6 +104,11 @@ uv run python bam_pipeline.py --raw data_raw
 # Compare a (fake) robot to its simulation
 uv run python make_fake_robot.py
 uv run python robot_compare.py --robot fake_robot.xml --recording fake_robot_recording.csv
+
+# Biped experiments (a few seconds each) and tests
+uv run python experiment_motor_showdown.py
+uv run python experiment_sim_to_real_gap.py
+uv run pytest
 ```
 
 To record a real servo, install the hardware extra first: `uv sync --extra hardware`.
