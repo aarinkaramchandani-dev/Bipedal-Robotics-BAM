@@ -20,8 +20,9 @@ import json
 import mujoco
 import numpy as np
 
-from bam.model import load_model, load_model_from_dict
 from bam.mujoco import MujocoController
+
+from servo_models import load_servo_model, standin_params
 
 JOINTS = ["shoulder", "elbow", "wrist"]
 
@@ -74,15 +75,9 @@ def main():
     rng = np.random.default_rng(1)
 
     # The "real" robot's servos: BAM's STS3215 model, but a bit different
-    base = load_model(motor_name="feetech_sts3215_7_4V", model="m6")
-    truth = {k: p.value for k, p in base.get_parameters().items()}
-    for k in truth:
-        if "friction" in k:
-            truth[k] *= 1.4          # 40% more friction (wear, tighter gears ...)
-    truth["kt"] *= 0.92              # slightly weaker motors
-    truth["model"], truth["actuator"] = "m6", "sts3215"
-    model = load_model_from_dict(dict(truth))
-    model.actuator.kp, model.actuator.vin = 32, 7.4
+    # (40% more friction, 8% weaker motor; see servo_models.py)
+    truth = standin_params()
+    model = load_servo_model("standin")
 
     with open("fake_robot.xml", "w") as f:
         f.write(XML)
