@@ -19,10 +19,3 @@ package = false
 [tool.uv.sources]
 # The pip release is missing the detailed STS3215 models, so install BAM from GitHub
 better-actuator-models = { git = "https://github.com/Rhoban/bam" }
-
-[dependency-groups]
-dev = ["pytest"]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
